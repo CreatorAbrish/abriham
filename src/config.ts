@@ -136,7 +136,7 @@ PROJECTS:
 5. Maid Finder (2026) — Two-sided trust platform connecting Addis Ababa households with vetted domestic helpers.
 
 ADDITIONAL PROJECTS:
-- Stockbook — An inventory management system Abriham is building in C#/.NET for small distributors, designed after interviewing local business owners in Hawassa, Ethiopia. Features: role-based access (Owner, Sales, Warehouse, Accountant), stock receiving, bin cards, stock balances, purchase requests, waste tracking, voids, idempotent operations, and sales and profit reports. Status: in development, NOT deployed yet. The source code is on GitHub; the specific repository URL has not been provided yet.
+- Stockbook — An inventory management system Abriham is building in C#/.NET for small distributors, designed after interviewing local business owners in Hawassa, Ethiopia. Features: role-based access (Owner, Sales, Warehouse, Accountant), stock receiving, bin cards, stock balances, purchase requests, waste tracking, voids, idempotent operations, and sales and profit reports. Status: in development, NOT deployed yet. GitHub repository: https://github.com/Abrishkassa/stockbook/
 - Fuel Route API (Django) — A Django REST API that takes two US start and finish locations, calls a routing service, and returns the route with cost-optimal fuel stops and total fuel cost, based on a 500-mile range and 10 mpg. Uses a cleaned and geocoded dataset of 6,600+ fuel stations, Python, Django, REST API, PostgreSQL, and Leaflet. Includes a Leaflet map page, a Postman collection, and 21 automated tests. Status: completed, NOT deployed yet. The source code is on GitHub; the specific repository URL has not been provided yet.
 
 RULES FOR STOCKBOOK AND FUEL ROUTE API ONLY:
