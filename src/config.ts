@@ -35,6 +35,36 @@ export const siteConfig = {
   },
   projects: [
     {
+      id: "stockbook",
+      title: "Stockbook",
+      year: 2026,
+      role: "Solo Developer",
+      description:
+        "An inventory management system for small distributors, designed after interviewing local business owners in Hawassa, Ethiopia. Includes role-based access (Owner, Sales, Warehouse, Accountant), stock receiving, bin cards, stock balances, purchase requests, waste tracking, voids, idempotent operations, and sales and profit reporting.",
+      caseStudy:
+        "Designed from interviews with Hawassa distributors — stock receiving, bin cards, balances, purchase requests, waste tracking, voids, and profit reporting.",
+      accent: "#0F7A3D",
+      url: "https://github.com/Abrishkassa/stockbook/",
+      repo: "https://github.com/Abrishkassa/stockbook/",
+      status: "Not deployed yet",
+      tags: ["C#", ".NET", "Inventory Management"],
+    },
+    {
+      id: "fuelroute",
+      title: "Fuel Route API (Django)",
+      year: 2026,
+      role: "Solo Developer",
+      description:
+        "A Django REST API that takes a US start and finish location, calls a routing service, and returns the route with cost-optimal fuel stops and total fuel cost, based on a 500-mile range and 10 mpg. Uses a cleaned and geocoded dataset of 6,600+ fuel stations, includes a Leaflet map page and a Postman collection, and is covered by 21 automated tests.",
+      caseStudy:
+        "Cost-optimal fuel stops computed across 6,600+ geocoded stations, with a Leaflet map page, Postman collection, and 21 automated tests.",
+      accent: "#3B82F6",
+      url: "https://github.com/Abrishkassa/fuelroute/",
+      repo: "https://github.com/Abrishkassa/fuelroute/",
+      status: "Not deployed yet",
+      tags: ["Python", "Django", "REST API", "PostgreSQL", "Leaflet"],
+    },
+    {
       id: "darcho",
       title: "Darcho",
       year: 2025,
