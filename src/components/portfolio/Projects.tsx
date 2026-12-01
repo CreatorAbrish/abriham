@@ -54,7 +54,7 @@ export default function Projects() {
 
       <div className="grid gap-6 md:grid-cols-2">
         {siteConfig.projects.map((p, i) => {
-          const extras = p as unknown as ProjectExtras;
+          const extras: ProjectExtras = p;
           const repo = extras.repo;
           const href = repo ?? p.url ?? "#";
 
@@ -83,9 +83,9 @@ export default function Projects() {
                 {PROJECT_IMAGES[p.id] ? (
                   <img
                     src={PROJECT_IMAGES[p.id]}
-                    alt={`${p.title} landing page preview`}
+                    alt={repo ? `${p.title} application preview` : `${p.title} landing page preview`}
                     loading="lazy"
-                    className="aspect-[16/10] w-full object-cover object-top transition duration-700 group-hover:scale-[1.04]"
+                    className={`aspect-[16/10] w-full ${repo ? "object-contain" : "object-cover object-top"} transition duration-700 group-hover:scale-[1.04]`}
                   />
                 ) : (
                   <div
@@ -99,7 +99,7 @@ export default function Projects() {
                 />
                 {extras.status && (
                   <div className="absolute bottom-3 left-3 z-10 rounded-full border border-border/60 bg-background/85 px-3 py-1 text-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground backdrop-blur">
-                    {extras.status}
+                    Not deployed yet
                   </div>
                 )}
               </a>
@@ -107,6 +107,9 @@ export default function Projects() {
                 <div className="text-mono text-[10px] uppercase tracking-[0.3em] text-muted-foreground">
                   {p.year} · {p.role}
                 </div>
+                {extras.status && (
+                  <div className="mt-2 text-xs text-muted-foreground">{extras.status}</div>
+                )}
                 <h3 className="mt-2 text-display text-2xl font-medium md:text-3xl">{p.title}</h3>
                 <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
                   {p.description}
@@ -124,7 +127,7 @@ export default function Projects() {
                   </div>
                 )}
               </div>
-              <div className="mt-5 flex items-center justify-between gap-3 border-t border-border/40 pt-4">
+              <div className={`mt-5 flex items-center justify-between gap-3 border-t border-border/40 pt-4${repo ? " flex-wrap" : ""}`}>
                 <button
                   onClick={() => discuss(p.title, p.description)}
                   data-cursor="hover"

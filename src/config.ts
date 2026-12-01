@@ -46,7 +46,7 @@ export const siteConfig = {
       accent: "#0F7A3D",
       url: "https://github.com/Abrishkassa/stockbook/",
       repo: "https://github.com/Abrishkassa/stockbook/",
-      status: "Not deployed yet",
+      status: "In development, not deployed yet",
       tags: ["C#", ".NET", "Inventory Management"],
     },
     {
@@ -61,7 +61,7 @@ export const siteConfig = {
       accent: "#3B82F6",
       url: "https://github.com/Abrishkassa/fuelroute/",
       repo: "https://github.com/Abrishkassa/fuelroute/",
-      status: "Not deployed yet",
+      status: "Completed, not deployed yet",
       tags: ["Python", "Django", "REST API", "PostgreSQL", "Leaflet"],
     },
     {
