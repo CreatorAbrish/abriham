@@ -19,13 +19,6 @@ const PROJECT_IMAGES: Record<string, string> = {
   fuelroute: fuelrouteAsset.url,
 };
 
-// Optional fields carried only by the not-yet-deployed projects.
-type ProjectExtras = {
-  tags?: readonly string[];
-  status?: string;
-  repo?: string;
-};
-
 export default function Projects() {
   const discuss = (title: string, description: string) => {
     const prompt = `Tell me more about the ${title} project — ${description.slice(0, 120)}`;
@@ -54,8 +47,9 @@ export default function Projects() {
 
       <div className="grid gap-6 md:grid-cols-2">
         {siteConfig.projects.map((p, i) => {
-          const extras: ProjectExtras = p;
-          const repo = extras.repo;
+          const repo = "repo" in p ? p.repo : undefined;
+          const status = "status" in p ? p.status : undefined;
+          const tags = "tags" in p ? p.tags : undefined;
           const href = repo ?? p.url ?? "#";
 
           return (
@@ -97,7 +91,7 @@ export default function Projects() {
                   className="pointer-events-none absolute inset-0 opacity-60 mix-blend-overlay transition group-hover:opacity-30"
                   style={{ background: `linear-gradient(135deg, ${p.accent}33, transparent 60%)` }}
                 />
-                {extras.status && (
+                {status && (
                   <div className="absolute bottom-3 left-3 z-10 rounded-full border border-border/60 bg-background/85 px-3 py-1 text-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground backdrop-blur">
                     Not deployed yet
                   </div>
@@ -107,16 +101,16 @@ export default function Projects() {
                 <div className="text-mono text-[10px] uppercase tracking-[0.3em] text-muted-foreground">
                   {p.year} · {p.role}
                 </div>
-                {extras.status && (
-                  <div className="mt-2 text-xs text-muted-foreground">{extras.status}</div>
+                {status && (
+                  <div className="mt-2 text-xs text-muted-foreground">{status}</div>
                 )}
                 <h3 className="mt-2 text-display text-2xl font-medium md:text-3xl">{p.title}</h3>
                 <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
                   {p.description}
                 </p>
-                {extras.tags && extras.tags.length > 0 && (
+                {tags && tags.length > 0 && (
                   <div className="mt-4 flex flex-wrap gap-2">
-                    {extras.tags.map((tag) => (
+                    {tags.map((tag) => (
                       <span
                         key={tag}
                         className="rounded-full border border-border/60 bg-card/40 px-3 py-1 text-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground"
