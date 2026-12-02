@@ -1,6 +1,4 @@
-import { useChat } from "@ai-sdk/react";
-import { DefaultChatTransport } from "ai";
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { siteConfig } from "@/config";
 import avatarUrl from "@/assets/abriham-avatar.png";
@@ -34,12 +32,24 @@ const SUGGESTIONS = [
   "Show me the digital menu project",
 ];
 
+type ChatMessage = {
+  id: string;
+  role: "user" | "assistant";
+  content: string;
+};
+
+type ChatStatus = "ready" | "submitted" | "streaming";
+
 export default function AIAgent() {
-  const transport = useMemo(() => new DefaultChatTransport({ api: "/api/chat" }), []);
-  const { messages, sendMessage, status, error } = useChat({ transport });
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [status, setStatus] = useState<ChatStatus>("ready");
+  const [error, setError] = useState<string | null>(null);
   const [input, setInput] = useState("");
   const scrollRef = useRef<HTMLDivElement>(null);
+  const messagesRef = useRef<ChatMessage[]>([]);
+  const abortRef = useRef<AbortController | null>(null);
 
+  messagesRef.current = messages;
   const isBusy = status === "submitted" || status === "streaming";
   const active = isBusy || messages.length > 0;
 
@@ -47,10 +57,108 @@ export default function AIAgent() {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
   }, [messages, status]);
 
+  const sendMessage = useCallback(async (text: string) => {
+    const trimmed = text.trim();
+    if (!trimmed) return;
+
+    const userMessage: ChatMessage = {
+      id: `user-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      role: "user",
+      content: trimmed,
+    };
+    const assistantId = `assistant-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+    const history = [...messagesRef.current, userMessage];
+
+    setMessages(history);
+    setError(null);
+    setStatus("submitted");
+
+    const controller = new AbortController();
+    abortRef.current = controller;
+
+    try {
+      const response = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          messages: history.map(({ role, content }) => ({ role, content })),
+        }),
+        signal: controller.signal,
+      });
+
+      if (!response.ok || !response.body) {
+        const serverMessage = (await response.text()).trim();
+        setError(serverMessage || "Kere hit a snag — please try again in a moment.");
+        setStatus("ready");
+        return;
+      }
+
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = "";
+      let receivedText = "";
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+
+        const lines = buffer.split("\n");
+        buffer = lines.pop() ?? "";
+
+        for (const rawLine of lines) {
+          const line = rawLine.trim();
+          if (!line.startsWith("data:")) continue;
+          const payload = line.slice(5).trim();
+          if (!payload || payload === "[DONE]") continue;
+
+          let parsed: { delta?: string; error?: string };
+          try {
+            parsed = JSON.parse(payload) as { delta?: string; error?: string };
+          } catch {
+            continue;
+          }
+
+          if (parsed.error) {
+            setError(parsed.error);
+            continue;
+          }
+
+          if (parsed.delta) {
+            receivedText += parsed.delta;
+            setStatus("streaming");
+            setMessages((prev) => {
+              const exists = prev.some((m) => m.id === assistantId);
+              if (exists) {
+                return prev.map((m) =>
+                  m.id === assistantId ? { ...m, content: receivedText } : m,
+                );
+              }
+              return [...prev, { id: assistantId, role: "assistant", content: receivedText }];
+            });
+          }
+        }
+      }
+    } catch (err) {
+      if (!(err instanceof DOMException && err.name === "AbortError")) {
+        setError("Kere hit a snag — please try again in a moment.");
+      }
+    } finally {
+      if (abortRef.current === controller) {
+        abortRef.current = null;
+      }
+      setStatus("ready");
+    }
+  }, []);
+
   const submit = (text: string) => {
     if (!text.trim() || isBusy) return;
-    sendMessage({ text: text.trim() });
     setInput("");
+    void sendMessage(text);
+  };
+
+  const stop = () => {
+    abortRef.current?.abort();
   };
 
   // Listen for "Discuss with Kere" triggers from project cards.
@@ -59,7 +167,9 @@ export default function AIAgent() {
       const detail = (e as CustomEvent<{ prompt: string }>).detail;
       if (!detail?.prompt) return;
       document.getElementById("agent")?.scrollIntoView({ behavior: "smooth" });
-      setTimeout(() => sendMessage({ text: detail.prompt }), 350);
+      setTimeout(() => {
+        void sendMessage(detail.prompt);
+      }, 350);
     };
     window.addEventListener("discuss-with-kere", handler as EventListener);
     return () => window.removeEventListener("discuss-with-kere", handler as EventListener);
@@ -116,9 +226,6 @@ export default function AIAgent() {
 
             <AnimatePresence initial={false}>
               {messages.map((m) => {
-                const text = m.parts
-                  .map((p) => (p.type === "text" ? p.text : ""))
-                  .join("");
                 const isUser = m.role === "user";
                 return (
                   <motion.div
@@ -134,7 +241,7 @@ export default function AIAgent() {
                       </span>
                     </div>
                     <p className="mt-2 whitespace-pre-wrap leading-relaxed text-foreground/90">
-                      {text}
+                      {m.content}
                     </p>
                   </motion.div>
                 );
@@ -161,7 +268,7 @@ export default function AIAgent() {
 
             {error && (
               <p className="mt-5 text-mono text-xs text-destructive">
-                Kere hit a snag — please try again in a moment.
+                {error}
               </p>
             )}
           </div>
@@ -198,14 +305,25 @@ export default function AIAgent() {
               className="text-mono flex-1 bg-transparent text-sm text-foreground placeholder:text-muted-foreground/60 focus:outline-none"
               autoFocus
             />
-            <button
-              type="submit"
-              disabled={isBusy || !input.trim()}
-              data-cursor="hover"
-              className="rounded-full bg-primary px-4 py-1.5 text-xs font-medium text-primary-foreground transition disabled:opacity-40"
-            >
-              {isBusy ? "…" : "Send ↵"}
-            </button>
+            {isBusy ? (
+              <button
+                type="button"
+                onClick={stop}
+                data-cursor="hover"
+                className="rounded-full border border-border bg-card/60 px-4 py-1.5 text-xs font-medium text-foreground transition hover:border-primary/50"
+              >
+                Stop
+              </button>
+            ) : (
+              <button
+                type="submit"
+                disabled={!input.trim()}
+                data-cursor="hover"
+                className="rounded-full bg-primary px-4 py-1.5 text-xs font-medium text-primary-foreground transition disabled:opacity-40"
+              >
+                Send ↵
+              </button>
+            )}
           </form>
         </div>
 
